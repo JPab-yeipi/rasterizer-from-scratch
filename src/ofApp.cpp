@@ -1,8 +1,18 @@
 #include "ofApp.h"
+#include "mesh.h"
 
 //--------------------------------------------------------------
 void ofApp::setup(){
-
+	// background color
+	ofBackground(0, 0, 0); // color black
+	
+	Mesh test_mesh;
+	
+	// upload an .obj file in bin/data/
+	if (test_mesh.load_OBJ("teapot.obj")) {
+		std::cout << "object upload";
+	}
+	
 }
 
 //--------------------------------------------------------------
