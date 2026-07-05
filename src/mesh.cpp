@@ -2,8 +2,9 @@
 #include "ofMain.h"
 #include <fstream>
 #include <sstream>
+#include <iostream>
 
-bool Mesh::load_OBJ(std::string path){
+bool Mesh::load_OBJ(){
 	// We ensure that the mesh is empty.
 	vertices.clear();
 	faces.clear();
@@ -15,7 +16,9 @@ bool Mesh::load_OBJ(std::string path){
 		return false;
 	}
 	
-	std::string line; // current line
+	int v_size = 0;
+	
+	std::string line;
 	while (std::getline(file, line)) {
 		std::stringstream ss(line);
 		std::string prefix;
@@ -25,27 +28,54 @@ bool Mesh::load_OBJ(std::string path){
 		if (prefix == "v"){
 			Vec3 vec;
 			ss >> vec.x >> vec.y >> vec.z;
-			vertices.push_back(Vec3(vec));
+			
+			vertices.push_back(std::move(vec));
+			
+			if (v_size == 0){
+				p_min = vec;
+				p_max = vec;
+			}
+			else {
+				for (int i = 0; i < 3; i++){
+					if (vec[i] < p_min[i]){
+						p_min[i] = vec[i];
+					}
+					if (vec[i] > p_max[i]){
+						p_max[i] = vec[i];
+					}
+				}
+			}
+			v_size++;
 		}
 		else if (prefix == "f"){
 			Face f;
-			unsigned int i1, i2, i3;
-			ss >> i1 >> i2 >> i3;
-			
-			f.v1 = i1 - 1;
-			f.v2 = i2 - 1;
-			f.v3 = i3 - 1;
-			
+			std::string tokens[3];
+			unsigned int indices[3];
+				
+			for (int i = 0; i < 3; i++) {
+				ss >> tokens[i];
+				std::stringstream ts(tokens[i]);
+				ts >> indices[i];
+			}
+						
+			f.v1 = indices[0] - 1;
+			f.v2 = indices[1] - 1;
+			f.v3 = indices[2] - 1;
+						
 			faces.push_back(f);
 		}
 	}
 	
 	file.close();
 	
+	// calculate center and radius of object
+	center = vec3_product(vec3_sum(p_min, p_max), 0.5);
+	radius = vec3_subtraction(p_max, p_min).magnitude()/2.0;
+	
 	ofLogNotice("Mesh") << "Model successfully loaded: "
-						<< vertices.size() << " vertices and " << faces.size() << " faces";
+						<< v_size << " vertices and " << faces.size() << " faces" << std::endl
+						<< "Bounding box:  p_min = " << p_min << "  p_max = " << p_max << std::endl
+						<< "center = " << center << "  radius = " << radius;
 	
 	return true;
 }
-
-#include <iostream>

@@ -16,8 +16,15 @@ public:
 	// constructor:
 	inline Vec3(double nx = 0, double ny = 0, double nz = 0): x(nx), y(ny), z(nz){}
 	
-	// for iteration:
+	// for iteration (read values):
 	const double& operator[](int index) const{
+		if(index == 0) return x;
+		if(index == 1) return y;
+		return z;
+	}
+	
+	// for iteration (edit values):
+	inline double& operator[](int index) {
 		if(index == 0) return x;
 		if(index == 1) return y;
 		return z;
@@ -26,6 +33,11 @@ public:
 	// magnitude:
 	inline double magnitude(){
 		return sqrt(x*x + y*y + z*z);
+	}
+	
+	inline friend std::ostream& operator<<(std::ostream& os, const Vec3& v){
+		os << "[" << v.x << ", " << v.y << ", " << v.z << "]";
+		return os;
 	}
 };
 

@@ -1,6 +1,8 @@
 #pragma once
 
 #include "ofMain.h"
+#include "mesh.h"
+#include <vector>
 
 class ofApp : public ofBaseApp{
 
@@ -22,5 +24,7 @@ class ofApp : public ofBaseApp{
 		void windowResized(int w, int h) override;
 		void dragEvent(ofDragInfo dragInfo) override;
 		void gotMessage(ofMessage msg) override;
+	
+		vector<Mesh> scene; // indexed mesh of objects in scene
 		
 };

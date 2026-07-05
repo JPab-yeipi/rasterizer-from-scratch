@@ -24,10 +24,29 @@ struct Face {
 
 class Mesh {
 public:
-	std::vector<Vec3> vertices; // Geometry
-	std::vector<Face> faces; // Topology (Indexed mesh)
+	std::string path; // path to .obj file
 	
-	bool load_OBJ(std::string path); // path to .obj file
+	std::vector<Vec3> vertices; // Geometry
+	std::vector<Face> faces; // Index
+	
+	// find limits of object for bounding box
+	Vec3 p_min;
+	Vec3 p_max;
+	
+	// center an radius of object
+	Vec3 center;
+	double radius;
+	
+	// constructor
+	Mesh(std::string p): path(p){
+		if (!load_OBJ()) {
+			throw std::runtime_error(path + "was not added to scene"); // theres no construction of mesh
+		}
+		ofLogNotice("Mesh") << "Obj file uploaded to scene: " << path;
+	}
+	
+private:
+	bool load_OBJ();
 };
 
 #endif // !MESH_H
