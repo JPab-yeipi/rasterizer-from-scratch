@@ -79,3 +79,33 @@ bool Mesh::load_OBJ(){
 	
 	return true;
 }
+
+void Mesh::computeNormals(){
+	normals.assign(vertices.size(), Vec3(0, 0, 0));
+	
+	for (const auto& face : faces){
+		// vertices foarming a triangle
+		Vec3 v0 = vertices[face.v1];
+		Vec3 v1 = vertices[face.v2];
+		Vec3 v2 = vertices[face.v3];
+		
+		// calculate edge vectors
+		Vec3 e1 = vec3_subtraction(v1, v0);
+		Vec3 e2 = vec3_subtraction(v2, v0);
+		
+		// face normal is the cross product of edges
+		Vec3 face_normal = vec3_normal(vec3_crossproduct(e1, e2));
+		
+		// sum face_normal to the vertices normals
+		normals[face.v1] = vec3_sum(normals[face.v1], face_normal);
+		normals[face.v2] = vec3_sum(normals[face.v2], face_normal);
+		normals[face.v3] = vec3_sum(normals[face.v3], face_normal);
+	}
+	
+	// normalize each vector to obtain the average
+	for (size_t i = 0; i < normals.size(); ++i){
+		normals[i] = vec3_normal(normals[i]);
+	}
+	
+	ofLogNotice("Mesh") << "Normals successfully calculated";
+}

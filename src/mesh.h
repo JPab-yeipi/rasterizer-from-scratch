@@ -28,6 +28,7 @@ public:
 	
 	std::vector<Vec3> vertices; // Geometry
 	std::vector<Face> faces; // Index
+	std::vector<Vec3> normals;
 	
 	// find limits of object for bounding box
 	Vec3 p_min;
@@ -47,6 +48,7 @@ public:
 	
 private:
 	bool load_OBJ();
+	void computeNormals();
 };
 
 #endif // !MESH_H

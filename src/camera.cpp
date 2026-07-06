@@ -48,5 +48,5 @@ void Camera::updateViewportMatrix(float width, float height){
 						  0.0f, 0.0f, 0.0f, 1.0f);
 }
 
-// process to transform every edge of object to screen:
+// process to transform every vertex of the object to screen:
 // screen_point = M_vp X M_per X M_cam X Edge
