@@ -22,6 +22,11 @@ public:
 	Mat4 projectionMatrix; // apply perspective and frustum
 	Mat4 viewportMatrix; // scale to pixels in screen
 	
+	// Arcball controls
+	Vec3 start_vec; // start on click point
+	Vec3 current_vec; // actual position
+	Mat4 rotationMatrix; // accumulated rotation
+	
 	// constructor:
 	Camera(float cam_fov, const Mesh& object): fov(cam_fov){
 		float fov_rad = ofDegToRad(fov);
@@ -40,6 +45,14 @@ public:
 	void updateViewMatrix();
 	void updateProjectionMatrix(float aspect);
 	void updateViewportMatrix(float width, float height);
+	
+	// interact with openframeworks
+	void mouseDragged(int x, int y);
+	Vec3 getMouseVector(int x, int y); // map 3D Arcball to 2D
+	
+	inline void mousePressed(int x, int y){
+		start_vec = getMouseVector(x, y);
+	}
 };
 
 #endif // !CAMERA_H

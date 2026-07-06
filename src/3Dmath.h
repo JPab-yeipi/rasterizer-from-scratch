@@ -151,5 +151,6 @@ Mat4 mat4_scale(double sx, double sy, double sz);
 Mat4 mat4_rotationX(double angleX);
 Mat4 mat4_rotationY(double angleY);
 Mat4 mat4_rotationZ(double angleZ);
+Mat4 mat4_rotationAxis(double angle, Vec3 axis);
 
 #endif // !MATH3D_H

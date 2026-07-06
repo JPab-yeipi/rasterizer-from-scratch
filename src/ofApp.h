@@ -2,6 +2,7 @@
 
 #include "ofMain.h"
 #include "mesh.h"
+#include "camera.h"
 #include <vector>
 
 class ofApp : public ofBaseApp{
@@ -26,5 +27,4 @@ class ofApp : public ofBaseApp{
 		void gotMessage(ofMessage msg) override;
 	
 		vector<Mesh> scene; // indexed mesh of objects in scene
-		
 };

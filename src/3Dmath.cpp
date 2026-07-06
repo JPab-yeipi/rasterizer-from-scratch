@@ -242,3 +242,17 @@ Mat4 mat4_rotationZ(double angleZ) {
 	
 	return mat;
 }
+
+Mat4 mat4_rotationAxis(double angle, Vec3 axis){
+	Vec3 n = vec3_normal(axis);
+	float angle_rad = ofDegToRad(angle);
+	
+	float c = cos(angle_rad);
+	float s = sin(angle_rad);
+	float t = 1.0f - c;
+	
+	return Mat4(t * (n.x * n.x) + c,       t * (n.x * n.y) - s * n.z, t * (n.x * n.z) + s * n.y, 0.0,
+				t * (n.x * n.y) + s * n.z, t * (n.y * n.y) + c,       t * (n.y * n.z) - s * n.x, 0.0,
+				t * (n.x * n.z) - s * n.y, t * (n.y * n.z) + s * n.x, t * (n.z * n.z) + c,       0.0,
+				0.0,                       0.0,                       0.0,                       1.0);
+}
