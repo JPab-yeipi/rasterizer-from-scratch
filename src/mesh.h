@@ -40,7 +40,7 @@ public:
 	// constructor
 	Mesh(std::string p): path(p){
 		if (!load_OBJ()) {
-			throw std::runtime_error(path + "was not added to scene"); // theres no construction of mesh
+			throw std::runtime_error(path + " was not added to scene"); // theres no construction of mesh
 		}
 		ofLogNotice("Mesh") << "Obj file uploaded to scene: " << path;
 	}
