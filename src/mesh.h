@@ -57,9 +57,17 @@ public:
 		start_vec = getMouseVector(x, y);
 	}
 	
+	// rasterization
+	void rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& normal_buffer);
+	
 private:
 	bool load_OBJ();
 	void computeNormals();
+	
+	inline double lineFunction(double x, double y, const Vec3& pi, const Vec3& pj) {
+		// divides 2d plane in 2 parts, if == 0 -> we are over the line, otherwhise, we are inside or outside the triangle
+		return (pi.y - pj.y) * x + (pj.x - pi.x) * y + pi.x * pj.y - pj.x * pi.y;
+	}
 };
 
 #endif // !MESH_H

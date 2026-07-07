@@ -1,6 +1,7 @@
 #include "mesh.h"
 #include "ofMain.h"
 #include "camera.h"
+#include <cmath>
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -193,4 +194,48 @@ void Mesh::mouseDragged(int x, int y){
 	modelMatrix = mat4_product(temp_mat, modelMatrix);
 	
 	start_vec = current_vec;
+}
+
+void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& normal_buffer){
+	int width = c_buffer.getWidth();
+	int height = c_buffer.getHeight();
+	
+	ofPixels& color_pixels = c_buffer.getPixels();
+	
+	for (const auto& face : faces){
+		//obtain projection vertices
+		Vec3 v0 = screen_vertices[face.v1];
+		Vec3 v1 = screen_vertices[face.v2];
+		Vec3 v2 = screen_vertices[face.v3];
+		
+		// calculate 2d bounding box of the current triangle
+		int x_min = std::max(0, (int)std::floor(std::min({v0.x, v1.x, v2.x})));
+		int x_max = (int)std::fmin((float)width - 1, std::ceil(std::max({v0.x, v1.x, v2.x})));
+		int y_min = std::max(0, (int)std::floor(std::min({v0.y, v1.y, v2.y})));
+		int y_max = (int)std::fmin((float)height - 1, std::ceil(std::max({v0.y, v1.y, v2.y})));
+		
+		// denominators for barycentric coordinates
+		double den0 = lineFunction(v0.x, v0.y, v1, v2);
+		double den1 = lineFunction(v1.x, v1.y, v2, v0);
+		double den2 = lineFunction(v2.x, v2.y, v0, v1);
+		
+		// avoid division by 0
+		if (abs(den0) < 1e-6 or abs(den1) < 1e-6 or abs(den2) < 1e-6) continue;
+		
+		// traverse bounding box
+		for (int y = y_min; y <= y_max; y++) {
+			for (int x = x_min; x <= x_max; x++) {
+				
+				// get baricentric elements in the pixel center
+				double alpha = lineFunction(x + 0.5, y + 0.5, v1, v2) / den0;
+				double beta  = lineFunction(x + 0.5, y + 0.5, v2, v0) / den1;
+				double gamma = lineFunction(x + 0.5, y + 0.5, v0, v1) / den2;
+				
+				// are we inside the triangle? (all 3 must be positive)
+				if (alpha >= 0 && beta >= 0 && gamma >= 0) {
+					color_pixels.setColor(x, y, ofColor(255, 255, 255));
+				}
+			}
+		}
+	}
 }

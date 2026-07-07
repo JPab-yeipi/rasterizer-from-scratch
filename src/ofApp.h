@@ -30,4 +30,11 @@ public:
 	// camera settings
 	float fov;
 	Camera cam;
+	
+	// rasterization
+	ofImage colorBuffer;
+	
+	// z-buffer and normal buffer
+	std::vector<double> zBuffer; // depth buffer (distance to camera)
+	ofImage normalBuffer; // RGB represents XYZ of the normal
 };

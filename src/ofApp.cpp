@@ -28,6 +28,9 @@ void ofApp::setup(){
 	
 	// far plane calculation
 	cam.farPlane = distance + (object->radius * 1.5f);
+	
+	// initialize color buffer
+	colorBuffer.allocate(ofGetWidth(), ofGetHeight(), OF_IMAGE_COLOR);
 }
 
 //--------------------------------------------------------------
@@ -47,27 +50,15 @@ void ofApp::update(){
 
 //--------------------------------------------------------------
 void ofApp::draw(){
-	// debug: draw edges (wireframe)
-	ofSetColor(255, 255, 255); // edge color = white
-	
-	// draw wireframe of object
-	if (object != nullptr){
-		for (const auto& face : object->faces) {
-			
-			Vec3 v1 = object->screen_vertices[face.v1];
-			Vec3 v2 = object->screen_vertices[face.v2];
-			Vec3 v3 = object->screen_vertices[face.v3];
-			
-			double edge_cross = (v2.x - v1.x) * (v3.y - v1.y) - (v2.y - v1.y) * (v3.x - v1.x);
-			if (edge_cross <= 0) {
-				continue;
-			}
-			
-			ofDrawLine(v1.x, v1.y, v2.x, v2.y);
-			ofDrawLine(v2.x, v2.y, v3.x, v3.y);
-			ofDrawLine(v3.x, v3.y, v1.x, v1.y);
-		}
+	colorBuffer.getPixels().setColor(ofColor(0)); // clean image to black
+		
+	// if theres an object, rasterize it
+	if (object != nullptr) {
+		object->rasterize(colorBuffer);
 	}
+	
+	colorBuffer.update();
+	colorBuffer.draw(0, 0); // color of final image in screen
 }
 
 //--------------------------------------------------------------
