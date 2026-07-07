@@ -32,7 +32,7 @@ void Camera::updateProjectionMatrix(float aspect){
 	
 	projectionMatrix = Mat4(n/r,  0.0f, 0.0f, 0.0f,
 							0.0f, n/t,  0.0f, 0.0f,
-							0.0f, 0.0f, (f+n)/(n-f), (2.0f*f*n)/(f-n),
+							0.0f, 0.0f, (f+n)/(f-n), (2.0f*f*n)/(f-n),
 							0.0f, 0.0f, 1.0f, 0.0f);
 }
 
