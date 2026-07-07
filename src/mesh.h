@@ -5,18 +5,9 @@
 
 #include "ofMain.h"
 #include "3Dmath.h"
+#include "camera.h"
 #include <vector>
 #include <string>
-
-// estructura de malla indexada
-
-// arreglo de vertices(vectores)
-// arreglo de caras/faces (indices)
-
-// leer archivo .obj
-// lector manual (paser) que lea archivo linea por linea
-// si la linea empieza por "v" --> guardarlo en arreglo de vertices
-// si la linea empieza por "f" --> guardarlo en arreglo de indices, restarle 1 por que las caras empiezan en 1
 
 struct Face {
 	unsigned int v1, v2, v3;
@@ -38,6 +29,10 @@ public:
 	Vec3 center;
 	double radius;
 	
+	// transform vertices from 3d to 2d (screen coordinates)
+	std::vector<Vec3> screen_vertices; // vertices in x and y for screen representation
+	std::vector<Vec3> transformed_normals; // for ilumination
+	
 	// constructor
 	Mesh(std::string p): path(p){
 		if (!load_OBJ()) {
@@ -46,6 +41,8 @@ public:
 		ofLogNotice("Mesh") << "Obj file uploaded to scene: " << path;
 		computeNormals();
 	}
+	
+	void transformToScreen(const Camera& act_cam);
 	
 private:
 	bool load_OBJ();

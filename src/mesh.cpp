@@ -5,7 +5,7 @@
 #include <iostream>
 
 bool Mesh::load_OBJ(){
-	// We ensure that the mesh is empty.
+	// We ensure that the mesh is empty
 	vertices.clear();
 	faces.clear();
 	
@@ -108,4 +108,39 @@ void Mesh::computeNormals(){
 	}
 	
 	ofLogNotice("Mesh") << "Normals successfully calculated";
+}
+
+// iterate through each vertex and apply the matrices from the camera
+// "Big Picture" order: object -> world -> eye -> clip -> NDC -> screen
+void Mesh::transformToScreen(const Camera& act_cam){
+	// We ensure that our vectors are empty
+	screen_vertices.clear();
+	transformed_normals.clear();
+	
+	// obtain arcball rotation matrix
+	Mat4 modelMatrix = act_cam.rotationMatrix;
+	
+	// prepare matrix for normals: modelMatrix-inverse-transpose
+	Mat4 normalMatrix = mat4_transpose(mat4_inverse(modelMatrix));
+	
+	// apply transformation to every vertex and save in
+	for (size_t i = 0; i < vertices.size(); ++i){
+		// turn 3d vertex to 4d vertex
+		Vec4 v(vertices[i].x, vertices[i].y, vertices[i].z, 1.0f);
+		
+		// apply transformations: object -> world -> eye -> screen = clip
+		Vec4 vClip = mat4_vec4_product(mat4_product(act_cam.projectionMatrix,
+													mat4_product(act_cam.viewMatrix, modelMatrix)), v);
+		
+		// transform clip space to normal device coordinates
+		Vec3 vNDC(vClip.x / vClip.w, vClip.y / vClip.w, vClip.z / vClip.w);
+		
+		Vec4 vFinal = mat4_vec4_product(act_cam.viewportMatrix, Vec4(vNDC.x, vNDC.y, vNDC.z, 1.0f));
+		
+		screen_vertices.push_back(Vec3(vFinal.x, vFinal.y, vFinal.z));
+		
+		Vec4 n_vec4 = mat4_vec4_product(normalMatrix, Vec4(normals[i].x, normals[i].y, normals[i].z, 0.0f));
+		Vec3 n = vec3_normal(Vec3(n_vec4.x, n_vec4.y, n_vec4.z));
+		transformed_normals.push_back(n);
+	}
 }

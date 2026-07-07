@@ -27,4 +27,8 @@ class ofApp : public ofBaseApp{
 		void gotMessage(ofMessage msg) override;
 	
 		vector<Mesh> scene; // indexed mesh of objects in scene
+	
+		// camera settings
+		float fov;
+		Camera cam;
 };

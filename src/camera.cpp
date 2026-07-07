@@ -6,7 +6,7 @@
 #include <iostream>
 
 // transforms world points into the camera space ---> M_cam
-void Camera::updateViewMatrix(){
+void Camera::updateViewMatrix(){	
 	Vec3 gaze = vec3_subtraction(target, eye);
 	
 	// orthogonal basis

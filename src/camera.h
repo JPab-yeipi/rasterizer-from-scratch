@@ -5,7 +5,6 @@
 
 #include "ofMain.h"
 #include "3Dmath.h"
-#include "mesh.h"
 
 class Camera{
 public:
@@ -27,25 +26,31 @@ public:
 	Vec3 current_vec; // actual position
 	Mat4 rotationMatrix; // accumulated rotation
 	
-	// constructor:
-	Camera(float cam_fov, const Mesh& object): fov(cam_fov){
-		float fov_rad = ofDegToRad(fov);
-		distance = object.radius/sin(fov_rad/2.0);
-		
-		target = object.center;
+	// empty constructor:
+	Camera(){}
+	
+	// independent constructor for multiple objects in scene
+	Camera(float cam_fov, Vec3 pos): fov(cam_fov){
+		eye = pos;
+		target = Vec3(0, 0, 0);
 		up = Vec3(0, 1, 0);
-		eye = vec3_sum(target, Vec3(0, 0, distance));
 		
-		nearPlane = distance - object.radius * 1.1f;
-		if (nearPlane < 0.1f) nearPlane = 0.1f;
+		// distance between camera and center
+		distance = vec3_subtraction(eye, target).magnitude();
 		
-		farPlane = distance + object.radius * 1.1f;
+		nearPlane = 0.1f;
+		farPlane = distance * 10.0f; // secure far plane
+		
+		//initialize rotationMatrix as an identity matrix
+		rotationMatrix = Mat4();
 	}
 	
 	void updateViewMatrix();
 	void updateProjectionMatrix(float aspect);
 	void updateViewportMatrix(float width, float height);
 	
+	
+	// borrar? -----------------------------------------------
 	// interact with openframeworks
 	void mouseDragged(int x, int y);
 	Vec3 getMouseVector(int x, int y); // map 3D Arcball to 2D
@@ -53,6 +58,7 @@ public:
 	inline void mousePressed(int x, int y){
 		start_vec = getMouseVector(x, y);
 	}
+	// -------------------------------------------------------
 };
 
 #endif // !CAMERA_H
