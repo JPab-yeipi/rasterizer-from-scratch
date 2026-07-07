@@ -21,11 +21,6 @@ public:
 	Mat4 projectionMatrix; // apply perspective and frustum
 	Mat4 viewportMatrix; // scale to pixels in screen
 	
-	// Arcball controls
-	Vec3 start_vec; // start on click point
-	Vec3 current_vec; // actual position
-	Mat4 rotationMatrix; // accumulated rotation
-	
 	// empty constructor:
 	Camera(){}
 	
@@ -41,24 +36,12 @@ public:
 		nearPlane = 0.1f;
 		farPlane = distance * 10.0f; // secure far plane
 		
-		//initialize rotationMatrix as an identity matrix
-		rotationMatrix = Mat4();
 	}
 	
 	void updateViewMatrix();
 	void updateProjectionMatrix(float aspect);
 	void updateViewportMatrix(float width, float height);
 	
-	
-	// borrar? -----------------------------------------------
-	// interact with openframeworks
-	void mouseDragged(int x, int y);
-	Vec3 getMouseVector(int x, int y); // map 3D Arcball to 2D
-	
-	inline void mousePressed(int x, int y){
-		start_vec = getMouseVector(x, y);
-	}
-	// -------------------------------------------------------
 };
 
 #endif // !CAMERA_H

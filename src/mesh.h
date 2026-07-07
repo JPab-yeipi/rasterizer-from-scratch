@@ -5,9 +5,10 @@
 
 #include "ofMain.h"
 #include "3Dmath.h"
-#include "camera.h"
 #include <vector>
 #include <string>
+
+class Camera;
 
 struct Face {
 	unsigned int v1, v2, v3;
@@ -33,8 +34,14 @@ public:
 	std::vector<Vec3> screen_vertices; // vertices in x and y for screen representation
 	std::vector<Vec3> transformed_normals; // for ilumination
 	
+	Mat4 modelMatrix;
+	Vec3 start_vec;
+	Vec3 current_vec;
+	
 	// constructor
 	Mesh(std::string p): path(p){
+		modelMatrix = Mat4();
+		
 		if (!load_OBJ()) {
 			throw std::runtime_error(path + " was not added to scene"); // theres no construction of mesh
 		}
@@ -43,6 +50,12 @@ public:
 	}
 	
 	void transformToScreen(const Camera& act_cam);
+	
+	void mouseDragged(int x, int y);
+	Vec3 getMouseVector(int x, int y);
+	inline void mousePressed(int x, int y){
+		start_vec = getMouseVector(x, y);
+	}
 	
 private:
 	bool load_OBJ();

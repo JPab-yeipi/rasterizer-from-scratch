@@ -1,5 +1,6 @@
 #include "mesh.h"
 #include "ofMain.h"
+#include "camera.h"
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -72,6 +73,15 @@ bool Mesh::load_OBJ(){
 	center = vec3_product(vec3_sum(p_min, p_max), 0.5);
 	radius = vec3_subtraction(p_max, p_min).magnitude()/2.0;
 	
+	// center object to the world center = (0, 0, 0)
+	for (auto& v : vertices) {
+		v.x -= center.x;
+		v.y -= center.y;
+		v.z -= center.z;
+	}
+		
+	center = Vec3(0.0, 0.0, 0.0);
+	
 	ofLogNotice("Mesh") << "Model successfully loaded: "
 						<< v_size << " vertices and " << faces.size() << " faces" << std::endl
 						<< "Bounding box:  p_min = " << p_min << "  p_max = " << p_max << std::endl
@@ -117,9 +127,6 @@ void Mesh::transformToScreen(const Camera& act_cam){
 	screen_vertices.clear();
 	transformed_normals.clear();
 	
-	// obtain arcball rotation matrix
-	Mat4 modelMatrix = act_cam.rotationMatrix;
-	
 	// prepare matrix for normals: modelMatrix-inverse-transpose
 	Mat4 normalMatrix = mat4_transpose(mat4_inverse(modelMatrix));
 	
@@ -143,4 +150,47 @@ void Mesh::transformToScreen(const Camera& act_cam){
 		Vec3 n = vec3_normal(Vec3(n_vec4.x, n_vec4.y, n_vec4.z));
 		transformed_normals.push_back(n);
 	}
+}
+
+// get point where we click with the mouse
+Vec3 Mesh::getMouseVector(int x, int y){
+	// get height and width
+	float width = ofGetWidth();
+	float height = ofGetHeight();
+	
+	// transform width and height into x and y coordinates
+	float mx = (2.0f * x) / width - 1.0f;
+	float my = 1.0f - (2.0f * y) / height;
+	
+	Vec3 mouse_vec(mx, my, 0.0f);
+	float mouse_mag = mouse_vec.magnitude();
+	
+	if (mouse_mag <= 1.0f) {
+		mouse_vec.z = sqrt(1.0f - mouse_mag);
+	} else {
+		mouse_vec = vec3_normal(mouse_vec);
+	}
+	
+	return mouse_vec;
+}
+
+void Mesh::mouseDragged(int x, int y){
+	current_vec = getMouseVector(x, y);
+	Vec3 axis = vec3_crossproduct(start_vec, current_vec);
+	
+	if (axis.magnitude() < 0.0001f) {
+		return;
+	}
+	
+	float dot = vec3_dotproduct(start_vec, current_vec);
+	if (dot > 1.0f) dot = 1.0f;
+	if (dot < -1.0f) dot = -1.0f;
+	
+	float sensitivity = 0.3f; // slower object rotation
+	float angle = ofRadToDeg(acos(dot)) * sensitivity;
+	
+	Mat4 temp_mat = mat4_rotationAxis(angle, axis);
+	modelMatrix = mat4_product(temp_mat, modelMatrix);
+	
+	start_vec = current_vec;
 }

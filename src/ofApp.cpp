@@ -70,6 +70,12 @@ void ofApp::draw(){
 			Vec3 v2 = mesh.screen_vertices[face.v2];
 			Vec3 v3 = mesh.screen_vertices[face.v3];
 			
+			// Backface Culling
+			double edge_cross = (v2.x - v1.x) * (v3.y - v1.y) - (v2.y - v1.y) * (v3.x - v1.x);
+			if (edge_cross <= 0) {
+				continue;
+			}
+			
 			// draw triangle in wireframe
 			ofDrawLine(v1.x, v1.y, v2.x, v2.y);
 			ofDrawLine(v2.x, v2.y, v3.x, v3.y);
@@ -100,12 +106,16 @@ void ofApp::mouseMoved(int x, int y ){
 
 //--------------------------------------------------------------
 void ofApp::mouseDragged(int x, int y, int button){
-	cam.mouseDragged(x, y);
+	if (!scene.empty()) {
+		scene[0].mouseDragged(x, y);
+	}
 }
 
 //--------------------------------------------------------------
 void ofApp::mousePressed(int x, int y, int button){
-	cam.mousePressed(x, y);
+	if (!scene.empty()) {
+		scene[0].mousePressed(x, y);
+	}
 }
 
 //--------------------------------------------------------------

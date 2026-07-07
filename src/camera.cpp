@@ -1,5 +1,4 @@
 #include "camera.h"
-#include "mesh.h"
 #include "ofMain.h"
 #include <fstream>
 #include <sstream>
@@ -47,52 +46,3 @@ void Camera::updateViewportMatrix(float width, float height){
 						  0.0f, 0.0f, 1.0f, 0.0f,
 						  0.0f, 0.0f, 0.0f, 1.0f);
 }
-
-// process to transform every vertex of the object to screen:
-// screen_point = M_vp X M_per X M_cam X Edge
-
-Vec3 Camera::getMouseVector(int x, int y){
-	// we get width and height of current screen
-	float width = ofGetWidth();
-	float height = ofGetHeight();
-	
-	// we transform the screen size into a coordinate plane
-	float mx = (2.0f * x) / width - 1.0f;
-	float my = 1.0f - (2.0f * y) / height;
-	
-	Vec3 mouse_vec(mx, my, 0.0f);
-	float mouse_mag = mouse_vec.magnitude();
-	
-	// calculate Z coordinate with pitagoras
-	if (mouse_mag <= 1.0f) {
-		mouse_vec.z = sqrt(1.0f - mouse_mag); // point is inside
-	}
-	else {
-		mouse_vec = vec3_normal(mouse_vec); // point is outside, we project it
-	}
-	
-	return mouse_vec;
-}
-
-void Camera::mouseDragged(int x, int y){
-	// obtain current vector:
-	current_vec = getMouseVector(x, y);
-	
-	// get rotation axis
-	Vec3 axis = vec3_crossproduct(start_vec, current_vec);
-	
-	// get angle
-	float dot = vec3_dotproduct(start_vec, current_vec);
-	if (dot > 1.0f) dot = 1.0f;
-	float angle = acos(dot);
-	
-	// temporal rotation matrix
-	Mat4 temp_mat = mat4_rotationAxis(angle, axis);
-	
-	// accumulate rotation
-	rotationMatrix = mat4_product(temp_mat, rotationMatrix);
-	
-	// update start vector
-	start_vec = current_vec;
-}
-
