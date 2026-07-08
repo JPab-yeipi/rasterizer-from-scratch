@@ -58,7 +58,7 @@ public:
 	}
 	
 	// rasterization
-	void rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& normal_buffer);
+	void rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& normal_buffer, Vec3 light_pos, bool lightning);
 	
 private:
 	bool load_OBJ();

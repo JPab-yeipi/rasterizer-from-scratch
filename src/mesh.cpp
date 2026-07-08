@@ -80,6 +80,14 @@ bool Mesh::load_OBJ(){
 		v.y -= center.y;
 		v.z -= center.z;
 	}
+	
+	p_min.x -= center.x;
+	p_min.y -= center.y;
+	p_min.z -= center.z;
+
+	p_max.x -= center.x;
+	p_max.y -= center.y;
+	p_max.z -= center.z;
 		
 	center = Vec3(0.0, 0.0, 0.0);
 	
@@ -196,12 +204,18 @@ void Mesh::mouseDragged(int x, int y){
 	start_vec = current_vec;
 }
 
-void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& normal_buffer){
+void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& normal_buffer, Vec3 light_pos, bool lightning){
 	int width = c_buffer.getWidth();
 	int height = c_buffer.getHeight();
 	
 	ofPixels& color_pixels = c_buffer.getPixels();
 	ofPixels& normal_pixels = normal_buffer.getPixels();
+	
+	Vec3 view_direction(0, 0, 1); // camera looks to the object
+	double ka = 0.2; // ambient coeficient
+	double kd = 0.7; // diffuse coeficient
+	double ks = 0.2; // specular coeficient
+	int shininess = 32;
 	
 	for (const auto& face : faces){
 		//obtain projection vertices
@@ -228,6 +242,31 @@ void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& 
 		// avoid division by 0
 		if (abs(den0) < 1e-6 or abs(den1) < 1e-6 or abs(den2) < 1e-6) continue;
 		
+		// Gouraud lightning ------------------------------------------------------------------------
+		Vec3 c0, c1, c2;
+		
+		if (!lightning){
+			// auxiliar function to calculate lightning
+			auto computeVertexLight =[&](const Vec3& normal){
+				Vec3 n = vec3_normal(normal);
+				Vec3 l = vec3_normal(light_pos);
+								
+				double diffuse = max(0.0, vec3_dotproduct(n, l));
+								
+				// Specular (Blinn-Phong)
+				Vec3 h = vec3_normal(vec3_sum(l, view_direction));
+				double specular = pow(max(0.0, vec3_dotproduct(n, h)), shininess);
+								
+				double intensity = ka + kd * diffuse + ks * specular;
+				return intensity * 255.0; // range of color
+			};
+			
+			// get the lightning in each vertex so we can then use baricentric coordinates to find the colors
+			c0 = computeVertexLight(n0);
+			c1 = computeVertexLight(n1);
+			c2 = computeVertexLight(n2);
+		}
+		
 		// traverse bounding box
 		for (int y = y_min; y <= y_max; y++) {
 			for (int x = x_min; x <= x_max; x++) {
@@ -253,8 +292,18 @@ void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& 
 						// interpolate normal
 						Vec3 n_frag = vec3_normal(vec3_sum(n0_alpha, vec3_sum(n1_beta, n2_gamma)));
 						
+						ofColor finalColor; // final pixel color including lightning
+						
+						if (!lightning) { // Gouraud lightning
+							double r = alpha * c0.x + beta * c1.x + gamma * c2.x;
+							finalColor.set(r, r, r); // gray scale
+						}
+						else { // Phong lightning
+							finalColor.set(255, 255, 255); // temporal
+						}
+						
 						// update color buffer
-						color_pixels.setColor(x, y, ofColor(255, 255, 255));
+						color_pixels.setColor(x, y, finalColor);
 						
 						// update normal buffer: RGB = XYZ
 						normal_pixels.setColor(x, y, ofColor((n_frag.x * 0.5 + 0.5) * 255,

@@ -3,6 +3,7 @@
 #include "ofMain.h"
 #include "mesh.h"
 #include "camera.h"
+#include "3Dmath.h"
 
 class ofApp : public ofBaseApp{
 	
@@ -37,4 +38,10 @@ public:
 	// z-buffer and normal buffer
 	std::vector<double> zBuffer; // depth buffer (distance to camera)
 	ofImage normalBuffer; // RGB represents XYZ of the normal
+	
+	bool buffer_visualization; // false == color_buffer (defaul), true == normal_buffer
+	
+	// lightning type change: false == gouraud (default), true == phong
+	bool lightning_mode = false;
+	Vec3 light_position;
 };

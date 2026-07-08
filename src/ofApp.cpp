@@ -11,8 +11,14 @@ void ofApp::setup(){
 	// camera settings
 	fov = 30.0; // in degrees
 	
-	// object in scene
+	// object to rasterize
+	// "teapot.obj"
+	// "teapot_with_normals.obj"
+	// "KAUST_Beacon.obj"
 	object = new Mesh("teapot.obj");
+	
+	// light settings
+	light_position = Vec3(0, 10, 0);
 	
 	// ---------------------------------------------------------
 	
@@ -52,6 +58,7 @@ void ofApp::update(){
 
 //--------------------------------------------------------------
 void ofApp::draw(){
+	
 	// clean buffers
 	colorBuffer.getPixels().setColor(ofColor(0));
 	normalBuffer.getPixels().setColor(ofColor(0));
@@ -60,15 +67,40 @@ void ofApp::draw(){
 		
 	// if theres an object, rasterize it
 	if (object != nullptr) {
-		object->rasterize(colorBuffer, zBuffer, normalBuffer);
+		object->rasterize(colorBuffer, zBuffer, normalBuffer, light_position, lightning_mode);
 	}
 	
 	colorBuffer.update();
 	normalBuffer.update();
 	
 	// draw the result
-	//colorBuffer.draw(0, 0); // color of final image in screen
-	normalBuffer.draw(0, 0);
+	if (!buffer_visualization){
+		colorBuffer.draw(0, 0); // color of final image in screen
+	}
+	else {
+		normalBuffer.draw(0, 0);
+	}
+	
+	// show current ligthning mode:
+	ofSetColor(ofColor::white);
+	 
+	std::string lightning_info = "Lightning mode: ";
+	std::string buffer_info = "\nbuffer mode: ";
+	if (lightning_mode) {
+		lightning_info += "Phong";
+	}
+	else {
+		lightning_info += "Gouraud";
+	}
+	
+	if (buffer_visualization) {
+		buffer_info += "normal buffer";
+	}
+	else {
+		buffer_info += "color buffer";
+	}
+	 
+	ofDrawBitmapString(lightning_info + buffer_info, 10, 20);
 }
 
 //--------------------------------------------------------------
@@ -82,7 +114,13 @@ void ofApp::exit(){
 
 //--------------------------------------------------------------
 void ofApp::keyPressed(int key){
-
+	if (key == 'l'){
+		lightning_mode = !lightning_mode;
+	}
+	
+	if (key == 'k'){
+		buffer_visualization = !buffer_visualization;
+	}
 }
 
 //--------------------------------------------------------------
