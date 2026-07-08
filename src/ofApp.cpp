@@ -9,7 +9,7 @@ void ofApp::setup(){
 	ofBackground(0, 0, 0); // color black
 	
 	// camera settings
-	fov = 30.0; // in degrees
+	fov = 10.0; // in degrees (0, 180)
 	
 	// object to rasterize
 	// "teapot.obj"

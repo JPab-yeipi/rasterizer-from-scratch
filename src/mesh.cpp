@@ -151,6 +151,7 @@ void Mesh::transformToScreen(const Camera& act_cam, float time, bool isWavy){
 			float wave_scale = 5.0f / radius;
 			
 			// Use the original position so the wave "travels" through the object
+			// sin movement
 			double offset = std::sin(vPos.y * wave_scale + time * frequency) * amplitude;
 					
 			// Displace the vertex along its original normal
