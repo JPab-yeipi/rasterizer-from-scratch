@@ -242,7 +242,7 @@ void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& 
 		// avoid division by 0
 		if (abs(den0) < 1e-6 or abs(den1) < 1e-6 or abs(den2) < 1e-6) continue;
 		
-		// Gouraud lightning ------------------------------------------------------------------------
+		// get the ligthning per vertex
 		Vec3 c0, c1, c2;
 		
 		if (!lightning){
@@ -299,7 +299,24 @@ void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& 
 							finalColor.set(r, r, r); // gray scale
 						}
 						else { // Phong lightning
-							finalColor.set(255, 255, 255); // temporal
+							Vec3 l = vec3_normal(light_pos); // Direction to the light
+							Vec3 v = vec3_normal(view_direction); // Direction to the camera
+
+							// diffuse component
+							double diff = max(0.0, vec3_dotproduct(n_frag, l));
+
+							// calculate half vector between light and view
+							Vec3 h = vec3_normal(vec3_sum(l, v));
+							
+							// specular component
+							double spec = pow(max(0.0, vec3_dotproduct(n_frag, h)), shininess);
+
+							// combine components: I = ka + kd*diff + ks*spec)
+							double intensity = ka + kd * diff + ks * spec;
+												   
+							// secure color doesnt pass the limit of 255
+							double res = fmin(255.0, intensity * 255.0);
+							finalColor.set(res, res, res);
 						}
 						
 						// update color buffer
