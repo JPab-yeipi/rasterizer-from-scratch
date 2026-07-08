@@ -131,19 +131,37 @@ void Mesh::computeNormals(){
 
 // iterate through each vertex and apply the matrices from the camera
 // "Big Picture" order: object -> world -> eye -> clip -> NDC -> screen
-void Mesh::transformToScreen(const Camera& act_cam){
+void Mesh::transformToScreen(const Camera& act_cam, float time, bool isWavy){
 	// We ensure that our vectors are empty
 	screen_vertices.clear();
 	transformed_normals.clear();
 	
 	// prepare matrix for normals: modelMatrix-inverse-transpose
-	Mat4 normalMatrix = mat4_transpose(mat4_inverse(modelMatrix));
+	//Mat4 normalMatrix = mat4_transpose(mat4_inverse(modelMatrix));
 	
-	// apply transformation to every vertex and save in
+	// apply transformation to every vertex and save it
 	for (size_t i = 0; i < vertices.size(); ++i){
-		// turn 3d vertex to 4d vertex
-		Vec4 v(vertices[i].x, vertices[i].y, vertices[i].z, 1.0f);
+		Vec3 vPos = vertices[i];
 		
+		// Wavy effect (Procedural Displacement) ------------------------------------------------------
+		if (isWavy) {
+			// use object radius so bigger objects can have the same effect
+			float amplitude = 0.02f * radius; // how high the wave is
+			float frequency = 2.0f; // how fast the wave moves
+			float wave_scale = 5.0f / radius;
+			
+			// Use the original position so the wave "travels" through the object
+			double offset = std::sin(vPos.y * wave_scale + time * frequency) * amplitude;
+					
+			// Displace the vertex along its original normal
+			vPos.x += normals[i].x * offset;
+			vPos.y += normals[i].y * offset;
+			vPos.z += normals[i].z * offset;
+		}
+		
+		// turn 3d vertex to 4d vertex using the potentially displaced position
+		Vec4 v(vPos.x, vPos.y, vPos.z, 1.0f);
+				
 		// apply transformations: object -> world -> eye -> screen = clip
 		Vec4 vClip = mat4_vec4_product(mat4_product(act_cam.projectionMatrix,
 													mat4_product(act_cam.viewMatrix, modelMatrix)), v);
@@ -155,7 +173,8 @@ void Mesh::transformToScreen(const Camera& act_cam){
 		
 		screen_vertices.push_back(Vec3(vFinal.x, vFinal.y, vFinal.z));
 		
-		Vec4 n_vec4 = mat4_vec4_product(normalMatrix, Vec4(normals[i].x, normals[i].y, normals[i].z, 0.0f));
+		// modelMatrix -> normalMatrix
+		Vec4 n_vec4 = mat4_vec4_product(modelMatrix, Vec4(normals[i].x, normals[i].y, normals[i].z, 0.0f));
 		Vec3 n = vec3_normal(Vec3(n_vec4.x, n_vec4.y, n_vec4.z));
 		transformed_normals.push_back(n);
 	}
@@ -204,12 +223,79 @@ void Mesh::mouseDragged(int x, int y){
 	start_vec = current_vec;
 }
 
-void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& normal_buffer, Vec3 light_pos, bool lightning){
+// auxiliar function for drawing a line between pixels with z-test
+void Mesh::drawZline(ofPixels& pixels, std::vector<double>& z_buffer, int width, Vec3 p0, Vec3 p1){
+	int x0 = (int)p0.x, y0 = (int)p0.y;
+	int x1 = (int)p1.x, y1 = (int)p1.y;
+
+	int dx = abs(x1 - x0);
+	int sx;
+	if (x0 < x1) {
+		sx = 1;
+	} else {
+		sx = -1;
+	}
+
+	int dy = -abs(y1 - y0);
+	int sy;
+	if (y0 < y1) {
+		sy = 1;
+	} else {
+		sy = -1;
+	}
+
+	int err = dx + dy;
+	int e2;
+
+	int steps = std::max(dx, abs(dy));
+	if (steps == 0) return;
+
+	for (int i = 0; i <= steps; i++) {
+		if (x0 >= 0 and x0 < width and y0 >= 0 and y0 < (int)z_buffer.size()/width) {
+			// lineal interpolation from Z through all the line
+			double t = (double)i / steps;
+			double z_frag = (1.0 - t) * p0.z + t * p1.z;
+
+			int index = y0 * width + x0;
+			// only paint if its closer
+			if (z_frag <= z_buffer[index]) {
+				z_buffer[index] = z_frag;
+				pixels.setColor(x0, y0, ofColor(255, 255, 255));
+			}
+		}
+		if (x0 == x1 and y0 == y1) break;
+		e2 = 2 * err;
+		if (e2 >= dy) { err += dy; x0 += sx; }
+		if (e2 <= dx) { err += dx; y0 += sy; }
+	}
+}
+
+void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& normal_buffer,
+					 Vec3 light_pos, bool l_mode, bool effects, bool e_mode){
+	
 	int width = c_buffer.getWidth();
 	int height = c_buffer.getHeight();
 	
 	ofPixels& color_pixels = c_buffer.getPixels();
 	ofPixels& normal_pixels = normal_buffer.getPixels();
+	
+	if (effects and !e_mode){ // wireframe mode
+		for (const auto& face : faces) {
+			Vec3 v0 = screen_vertices[face.v1];
+			Vec3 v1 = screen_vertices[face.v2];
+			Vec3 v2 = screen_vertices[face.v3];
+				
+			// dont process back faces
+			double edge_cross = (v1.x - v0.x) * (v2.y - v0.y) - (v1.y - v0.y) * (v2.x - v0.x);
+			if (edge_cross <= 0) continue;
+
+			// draw 3 edges with z-test
+			drawZline(color_pixels, z_buffer, width, v0, v1);
+			drawZline(color_pixels, z_buffer, width, v1, v2);
+			drawZline(color_pixels, z_buffer, width, v2, v0);
+		}
+		return;
+	}
 	
 	Vec3 view_direction(0, 0, 1); // camera looks to the object
 	double ka = 0.2; // ambient coeficient
@@ -240,12 +326,12 @@ void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& 
 		double den2 = lineFunction(v2.x, v2.y, v0, v1);
 		
 		// avoid division by 0
-		if (abs(den0) < 1e-6 or abs(den1) < 1e-6 or abs(den2) < 1e-6) continue;
+		if (std::fabs(den0) < 1e-6 or std::fabs(den1) < 1e-6 or std::fabs(den2) < 1e-6) continue;
 		
 		// get the ligthning per vertex
 		Vec3 c0, c1, c2;
 		
-		if (!lightning){
+		if (!l_mode){
 			// auxiliar function to calculate lightning
 			auto computeVertexLight =[&](const Vec3& normal){
 				Vec3 n = vec3_normal(normal);
@@ -294,7 +380,7 @@ void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& 
 						
 						ofColor finalColor; // final pixel color including lightning
 						
-						if (!lightning) { // Gouraud lightning
+						if (!l_mode) { // Gouraud lightning
 							double r = alpha * c0.x + beta * c1.x + gamma * c2.x;
 							finalColor.set(r, r, r); // gray scale
 						}
@@ -314,7 +400,7 @@ void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& 
 							// combine components: I = ka + kd*diff + ks*spec)
 							double intensity = ka + kd * diff + ks * spec;
 												   
-							// secure color doesnt pass the limit of 255
+							// secure the color doesnt pass the limit of 255
 							double res = fmin(255.0, intensity * 255.0);
 							finalColor.set(res, res, res);
 						}

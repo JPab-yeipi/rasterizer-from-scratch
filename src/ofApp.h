@@ -39,9 +39,12 @@ public:
 	std::vector<double> zBuffer; // depth buffer (distance to camera)
 	ofImage normalBuffer; // RGB represents XYZ of the normal
 	
-	bool buffer_visualization; // false == color_buffer (defaul), true == normal_buffer
-	
-	// lightning type change: false == gouraud (default), true == phong
-	bool lightning_mode = false;
 	Vec3 light_position;
+
+	enum RenderState { COLOR, EFFECTS, NORMAL };
+	RenderState render_state = COLOR;
+	RenderState previous_state = COLOR;
+
+	bool lightning_mode = false;
+	bool effect_mode = false;
 };

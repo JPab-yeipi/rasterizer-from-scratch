@@ -29,9 +29,6 @@ void ofApp::setup(){
 	Vec3 cam_position(0.0f, 0.0f, distance);
 	cam = Camera(fov, cam_position);
 	
-	// Calculate the farthest plane to display all objects on screen
-	float max_distance = 0.1f; // security min distance
-	
 	// far plane calculation
 	cam.farPlane = distance + (object->radius * 1.5f);
 	
@@ -52,7 +49,9 @@ void ofApp::update(){
 	cam.updateViewportMatrix(ofGetWidth(), ofGetHeight());
 	
 	if(object != nullptr){
-		object->transformToScreen(cam);
+		// Check if we are in effects mode AND wavy is active
+		bool isWavy = (render_state == EFFECTS and effect_mode);
+		object->transformToScreen(cam, ofGetElapsedTimef(), isWavy);
 	}
 }
 
@@ -67,40 +66,41 @@ void ofApp::draw(){
 		
 	// if theres an object, rasterize it
 	if (object != nullptr) {
-		object->rasterize(colorBuffer, zBuffer, normalBuffer, light_position, lightning_mode);
+		object->rasterize(colorBuffer, zBuffer, normalBuffer, light_position,
+						  lightning_mode, render_state == EFFECTS, effect_mode);
 	}
 	
 	colorBuffer.update();
 	normalBuffer.update();
 	
-	// draw the result
-	if (!buffer_visualization){
-		colorBuffer.draw(0, 0); // color of final image in screen
-	}
-	else {
+	// alternate between buffers
+	if (render_state != NORMAL){
+		colorBuffer.draw(0, 0);
+	} else {
 		normalBuffer.draw(0, 0);
 	}
 	
-	// show current ligthning mode:
+	// show current mode:
 	ofSetColor(ofColor::white);
-	 
-	std::string lightning_info = "Lightning mode: ";
-	std::string buffer_info = "\nbuffer mode: ";
-	if (lightning_mode) {
-		lightning_info += "Phong";
-	}
-	else {
-		lightning_info += "Gouraud";
-	}
 	
-	if (buffer_visualization) {
-		buffer_info += "normal buffer";
+	std::string info = "";
+
+	switch (render_state){
+		case COLOR:
+			info = "Mode: ";
+			info += (!lightning_mode) ? "Gouraud illumination" : "Phong illumination";
+			info += "\nBuffer: Color";
+			break;
+		case EFFECTS:
+			info = "Mode: ";
+			info += (!effect_mode) ? "Wireframe" : "Wavy";
+			info += "\nBuffer: None";
+			break;
+		case NORMAL:
+			info = "Mode: None\nBuffer: Normal";
+			break;
 	}
-	else {
-		buffer_info += "color buffer";
-	}
-	 
-	ofDrawBitmapString(lightning_info + buffer_info, 10, 20);
+	ofDrawBitmapString(info, 10, 20);
 }
 
 //--------------------------------------------------------------
@@ -114,12 +114,29 @@ void ofApp::exit(){
 
 //--------------------------------------------------------------
 void ofApp::keyPressed(int key){
-	if (key == 'l'){
-		lightning_mode = !lightning_mode;
-	}
 	
-	if (key == 'k'){
-		buffer_visualization = !buffer_visualization;
+	if (key == '1' and render_state != NORMAL){
+		if (render_state == COLOR){
+			render_state = EFFECTS;
+		} else {
+			render_state = COLOR;
+		}
+	}
+
+	if (key == '2'){
+		if (render_state == COLOR){
+			lightning_mode = !lightning_mode;
+		} else if (render_state == EFFECTS){
+			effect_mode = !effect_mode;
+		}
+	}
+
+	if (key == '3'){
+		if (render_state == NORMAL){
+			render_state = COLOR;
+		} else {
+			render_state = NORMAL;
+		}
 	}
 }
 

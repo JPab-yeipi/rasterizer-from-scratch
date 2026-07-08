@@ -49,7 +49,7 @@ public:
 		computeNormals();
 	}
 	
-	void transformToScreen(const Camera& act_cam);
+	void transformToScreen(const Camera& act_cam, float time = 0.0f, bool isWavy = false);
 	
 	void mouseDragged(int x, int y);
 	Vec3 getMouseVector(int x, int y);
@@ -57,8 +57,11 @@ public:
 		start_vec = getMouseVector(x, y);
 	}
 	
+	void drawZline(ofPixels& pixels, std::vector<double>& z_buffer, int width, Vec3 p0, Vec3 p1);
+	
 	// rasterization
-	void rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& normal_buffer, Vec3 light_pos, bool lightning);
+	void rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& normal_buffer,
+				   Vec3 light_pos, bool l_mode, bool effects, bool e_mode);
 	
 private:
 	bool load_OBJ();
