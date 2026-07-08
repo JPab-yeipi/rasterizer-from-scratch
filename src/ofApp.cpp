@@ -29,8 +29,10 @@ void ofApp::setup(){
 	// far plane calculation
 	cam.farPlane = distance + (object->radius * 1.5f);
 	
-	// initialize color buffer
+	// initialize buffers
 	colorBuffer.allocate(ofGetWidth(), ofGetHeight(), OF_IMAGE_COLOR);
+	zBuffer.resize(ofGetWidth() * ofGetHeight());
+	normalBuffer.allocate(ofGetWidth(), ofGetHeight(), OF_IMAGE_COLOR);
 }
 
 //--------------------------------------------------------------
@@ -50,15 +52,23 @@ void ofApp::update(){
 
 //--------------------------------------------------------------
 void ofApp::draw(){
-	colorBuffer.getPixels().setColor(ofColor(0)); // clean image to black
+	// clean buffers
+	colorBuffer.getPixels().setColor(ofColor(0));
+	normalBuffer.getPixels().setColor(ofColor(0));
+	// initialize z-Buffer in the far plane (1.0 represents far plane)
+	std::fill(zBuffer.begin(), zBuffer.end(), 1.0);
 		
 	// if theres an object, rasterize it
 	if (object != nullptr) {
-		object->rasterize(colorBuffer);
+		object->rasterize(colorBuffer, zBuffer, normalBuffer);
 	}
 	
 	colorBuffer.update();
-	colorBuffer.draw(0, 0); // color of final image in screen
+	normalBuffer.update();
+	
+	// draw the result
+	//colorBuffer.draw(0, 0); // color of final image in screen
+	normalBuffer.draw(0, 0);
 }
 
 //--------------------------------------------------------------

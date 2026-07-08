@@ -201,12 +201,18 @@ void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& 
 	int height = c_buffer.getHeight();
 	
 	ofPixels& color_pixels = c_buffer.getPixels();
+	ofPixels& normal_pixels = normal_buffer.getPixels();
 	
 	for (const auto& face : faces){
 		//obtain projection vertices
 		Vec3 v0 = screen_vertices[face.v1];
 		Vec3 v1 = screen_vertices[face.v2];
 		Vec3 v2 = screen_vertices[face.v3];
+		
+		// transform normals
+		Vec3 n0 = transformed_normals[face.v1];
+		Vec3 n1 = transformed_normals[face.v2];
+		Vec3 n2 = transformed_normals[face.v3];
 		
 		// calculate 2d bounding box of the current triangle
 		int x_min = std::max(0, (int)std::floor(std::min({v0.x, v1.x, v2.x})));
@@ -233,7 +239,28 @@ void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& 
 				
 				// are we inside the triangle? (all 3 must be positive)
 				if (alpha >= 0 && beta >= 0 && gamma >= 0) {
-					color_pixels.setColor(x, y, ofColor(255, 255, 255));
+					// interpolate depth
+					double z_frag = alpha * v0.z + beta * v1.z + gamma * v2.z;
+					
+					int index = y * width + x;
+					// is the current fragment closer than the current depth
+					if (z_frag < z_buffer[index]) {
+						z_buffer[index] = z_frag; // we replace the current depth
+						
+						Vec3 n0_alpha = vec3_product(n0, alpha);
+						Vec3 n1_beta = vec3_product(n1, beta);
+						Vec3 n2_gamma = vec3_product(n2, gamma);
+						// interpolate normal
+						Vec3 n_frag = vec3_normal(vec3_sum(n0_alpha, vec3_sum(n1_beta, n2_gamma)));
+						
+						// update color buffer
+						color_pixels.setColor(x, y, ofColor(255, 255, 255));
+						
+						// update normal buffer: RGB = XYZ
+						normal_pixels.setColor(x, y, ofColor((n_frag.x * 0.5 + 0.5) * 255,
+															 (n_frag.y * 0.5 + 0.5) * 255,
+															 (n_frag.z * 0.5 + 0.5) * 255));
+					}
 				}
 			}
 		}
