@@ -138,26 +138,6 @@ void Mesh::computeRainbowColors(){
 		float t = (vertices[i].y - p_min.y) / (p_max.y - p_min.y);
 		rainbowColors[i] = ofColor::fromHsb(t * 255, 255, 255);
 	}
-	
-	/*
-	// Marmol texture
-	rainbowColors.resize(vertices.size());
-	
-	float frequency = 8.0f / radius;
-	float turbulence = 4.0f;
-	
-	for (size_t i = 0; i < vertices.size(); ++i){
-		Vec3 p = vertices[i];
-		
-		float noise = ofNoise(p.x * frequency, p.y * frequency, p.z * frequency);
-		float marble = sin((p.x + p.y + p.z) * frequency + noise * turbulence);
-		
-		float t = (marble + 1.0f) * 0.5f;
-		unsigned char shade = 100 + t * 155;
-		
-		rainbowColors[i] = ofColor(shade, shade, shade);
-	}
-	*/
 }
 
 // iterate through each vertex and apply the camera transformation
