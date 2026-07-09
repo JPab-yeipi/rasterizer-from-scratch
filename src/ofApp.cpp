@@ -158,6 +158,16 @@ void ofApp::keyPressed(int key){
 	if (key == '4'){
 		rainbow_mode = !rainbow_mode;
 	}
+	
+	if (key == OF_KEY_UP){
+		cam.fov -= 2.0f;
+		if (cam.fov < 5.0f) cam.fov = 5.0f;
+	}
+
+	if (key == OF_KEY_DOWN){
+		cam.fov += 2.0f;
+		if (cam.fov > 120.0f) cam.fov = 120.0f;
+	}
 }
 
 //--------------------------------------------------------------
