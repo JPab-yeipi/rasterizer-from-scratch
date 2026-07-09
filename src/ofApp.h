@@ -26,25 +26,25 @@ public:
 	void dragEvent(ofDragInfo dragInfo) override;
 	void gotMessage(ofMessage msg) override;
 	
-	Mesh* object = nullptr; // .obj of visualization
+	// object (.obj) to visualize
+	Mesh* object = nullptr;
 	
 	// camera settings
 	float fov;
 	Camera cam;
 	
-	// rasterization
+	// buffers
 	ofImage colorBuffer;
-	
-	// z-buffer and normal buffer
-	std::vector<double> zBuffer; // depth buffer (distance to camera)
 	ofImage normalBuffer; // RGB represents XYZ of the normal
+	std::vector<double> zBuffer; // depth buffer
 	
 	Vec3 light_position;
-
+	
+	// visualization states
 	enum RenderState { COLOR, EFFECTS, NORMAL };
 	RenderState render_state = COLOR;
 	RenderState previous_state = COLOR;
 
-	bool lightning_mode = false;
-	bool effect_mode = false;
+	bool lightning_mode = false; // Gouraud or Phong illumination
+	bool effect_mode = false;	 // wavy or wireframe
 };

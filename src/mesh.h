@@ -18,8 +18,8 @@ class Mesh {
 public:
 	std::string path; // path to .obj file
 	
-	std::vector<Vec3> vertices; // Geometry
-	std::vector<Face> faces; // Index
+	std::vector<Vec3> vertices;
+	std::vector<Face> faces;
 	std::vector<Vec3> normals;
 	
 	// find limits of object for bounding box
@@ -31,8 +31,8 @@ public:
 	double radius;
 	
 	// transform vertices from 3d to 2d (screen coordinates)
-	std::vector<Vec3> screen_vertices; // vertices in x and y for screen representation
-	std::vector<Vec3> transformed_normals; // for ilumination
+	std::vector<Vec3> screen_vertices; 		// vertices in x and y for screen representation
+	std::vector<Vec3> transformed_normals;  // for ilumination
 	
 	Mat4 modelMatrix;
 	Vec3 start_vec;

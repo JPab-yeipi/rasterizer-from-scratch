@@ -4,12 +4,12 @@
 #include <sstream>
 #include <iostream>
 
-// transforms world points into the camera space ---> M_cam
+// transforms world points into the camera space
 void Camera::updateViewMatrix(){	
 	Vec3 gaze = vec3_subtraction(target, eye);
 	
 	// orthogonal basis
-	Vec3 w = vec3_normal(vec3_product(gaze, -1.0f)); // w = -g
+	Vec3 w = vec3_normal(vec3_product(gaze, -1.0f));
 	Vec3 u = vec3_normal(vec3_crossproduct(up, w));
 	Vec3 v = vec3_normal(vec3_crossproduct(w, u));
 	
@@ -19,14 +19,15 @@ void Camera::updateViewMatrix(){
 					  0.0f, 0.0f, 0.0f, 1.0f);
 }
 
-// creates perspective effect for objects ---> M_per
+// defines frustum (visible space) and apply perspective effect
 void Camera::updateProjectionMatrix(float aspect){
 	float fov_rad = ofDegToRad(fov);
 	
-	// limits of frustum in nearPlane
+	// limits of frustum in nearPlane (top and right)
 	float t = tan(fov_rad / 2.0f) * abs(nearPlane);
 	float r = t * aspect;
 	
+	// limits of frustum in volume, from nearplane to farplane
 	float n = nearPlane;
 	float f = farPlane;
 	
@@ -36,7 +37,7 @@ void Camera::updateProjectionMatrix(float aspect){
 							0.0f, 0.0f, 1.0f, 0.0f);
 }
 
-// turns coordinates into window pixels ---> M_vp
+// turns coordinates in space into window pixels
 void Camera::updateViewportMatrix(float width, float height){
 	float nx = width;
 	float ny = height;

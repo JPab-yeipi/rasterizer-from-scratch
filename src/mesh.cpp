@@ -26,7 +26,7 @@ bool Mesh::load_OBJ(){
 		std::string prefix;
 		ss >> prefix;
 		
-		// classify line by vector or index
+		// classify line by vector or face
 		if (prefix == "v"){
 			Vec3 vec;
 			ss >> vec.x >> vec.y >> vec.z;
@@ -51,13 +51,13 @@ bool Mesh::load_OBJ(){
 		}
 		else if (prefix == "f"){
 			Face f;
-			std::string tokens[3];
+			std::string tokens[3]; // "n/n/n"
 			unsigned int indices[3];
 				
 			for (int i = 0; i < 3; i++) {
 				ss >> tokens[i];
 				std::stringstream ts(tokens[i]);
-				ts >> indices[i];
+				ts >> indices[i]; // indices[i] = n
 			}
 						
 			f.v1 = indices[0] - 1;
@@ -71,8 +71,13 @@ bool Mesh::load_OBJ(){
 	file.close();
 	
 	// calculate center and radius of object
-	center = vec3_product(vec3_sum(p_min, p_max), 0.5);
-	radius = vec3_subtraction(p_max, p_min).magnitude()/2.0;
+	center = vec3_product(vec3_sum(p_min, p_max), 0.5f);
+	radius = vec3_subtraction(p_max, p_min).magnitude()/2.0f;
+	
+	ofLogNotice("Mesh") << "Model successfully loaded: "
+						<< v_size << " vertices and " << faces.size() << " faces" << std::endl
+						<< "Bounding box:  p_min = " << p_min << "  p_max = " << p_max << std::endl
+						<< "center = " << center << "  radius = " << radius;
 	
 	// center object to the world center = (0, 0, 0)
 	for (auto& v : vertices) {
@@ -91,11 +96,6 @@ bool Mesh::load_OBJ(){
 		
 	center = Vec3(0.0, 0.0, 0.0);
 	
-	ofLogNotice("Mesh") << "Model successfully loaded: "
-						<< v_size << " vertices and " << faces.size() << " faces" << std::endl
-						<< "Bounding box:  p_min = " << p_min << "  p_max = " << p_max << std::endl
-						<< "center = " << center << "  radius = " << radius;
-	
 	return true;
 }
 
@@ -104,13 +104,13 @@ void Mesh::computeNormals(){
 	
 	for (const auto& face : faces){
 		// vertices foarming a triangle
-		Vec3 v0 = vertices[face.v1];
-		Vec3 v1 = vertices[face.v2];
-		Vec3 v2 = vertices[face.v3];
+		Vec3 v1 = vertices[face.v1];
+		Vec3 v2 = vertices[face.v2];
+		Vec3 v3 = vertices[face.v3];
 		
 		// calculate edge vectors
-		Vec3 e1 = vec3_subtraction(v1, v0);
-		Vec3 e2 = vec3_subtraction(v2, v0);
+		Vec3 e1 = vec3_subtraction(v2, v1);
+		Vec3 e2 = vec3_subtraction(v3, v1);
 		
 		// face normal is the cross product of edges
 		Vec3 face_normal = vec3_normal(vec3_crossproduct(e1, e2));
@@ -121,7 +121,7 @@ void Mesh::computeNormals(){
 		normals[face.v3] = vec3_sum(normals[face.v3], face_normal);
 	}
 	
-	// normalize each vector to obtain the average
+	// normalize each vector to obtain the average of all normals affecting it
 	for (size_t i = 0; i < normals.size(); ++i){
 		normals[i] = vec3_normal(normals[i]);
 	}
@@ -129,21 +129,17 @@ void Mesh::computeNormals(){
 	ofLogNotice("Mesh") << "Normals successfully calculated";
 }
 
-// iterate through each vertex and apply the matrices from the camera
-// "Big Picture" order: object -> world -> eye -> clip -> NDC -> screen
+// iterate through each vertex and apply the camera transformation
 void Mesh::transformToScreen(const Camera& act_cam, float time, bool isWavy){
 	// We ensure that our vectors are empty
 	screen_vertices.clear();
 	transformed_normals.clear();
 	
-	// prepare matrix for normals: modelMatrix-inverse-transpose
-	//Mat4 normalMatrix = mat4_transpose(mat4_inverse(modelMatrix));
-	
 	// apply transformation to every vertex and save it
 	for (size_t i = 0; i < vertices.size(); ++i){
 		Vec3 vPos = vertices[i];
 		
-		// Wavy effect (Procedural Displacement) ------------------------------------------------------
+		// Wavy effect (Procedural Displacement)
 		if (isWavy) {
 			// use object radius so bigger objects can have the same effect
 			float amplitude = 0.02f * radius; // how high the wave is
@@ -151,7 +147,6 @@ void Mesh::transformToScreen(const Camera& act_cam, float time, bool isWavy){
 			float wave_scale = 5.0f / radius;
 			
 			// Use the original position so the wave "travels" through the object
-			// sin movement
 			double offset = std::sin(vPos.y * wave_scale + time * frequency) * amplitude;
 					
 			// Displace the vertex along its original normal
@@ -160,21 +155,20 @@ void Mesh::transformToScreen(const Camera& act_cam, float time, bool isWavy){
 			vPos.z += normals[i].z * offset;
 		}
 		
-		// turn 3d vertex to 4d vertex using the potentially displaced position
 		Vec4 v(vPos.x, vPos.y, vPos.z, 1.0f);
 				
-		// apply transformations: object -> world -> eye -> screen = clip
+		// apply camera transformations
 		Vec4 vClip = mat4_vec4_product(mat4_product(act_cam.projectionMatrix,
 													mat4_product(act_cam.viewMatrix, modelMatrix)), v);
 		
-		// transform clip space to normal device coordinates
+		// apply perspective to the vertex homogenizing the vector
 		Vec3 vNDC(vClip.x / vClip.w, vClip.y / vClip.w, vClip.z / vClip.w);
 		
+		// apply viewportMatrix to get final vector in screen
 		Vec4 vFinal = mat4_vec4_product(act_cam.viewportMatrix, Vec4(vNDC.x, vNDC.y, vNDC.z, 1.0f));
 		
 		screen_vertices.push_back(Vec3(vFinal.x, vFinal.y, vFinal.z));
 		
-		// modelMatrix -> normalMatrix
 		Vec4 n_vec4 = mat4_vec4_product(modelMatrix, Vec4(normals[i].x, normals[i].y, normals[i].z, 0.0f));
 		Vec3 n = vec3_normal(Vec3(n_vec4.x, n_vec4.y, n_vec4.z));
 		transformed_normals.push_back(n);

@@ -3,18 +3,16 @@
 
 //--------------------------------------------------------------
 void ofApp::setup(){
+	
 	// settings ------------------------------------------------
 	
 	// background color
-	ofBackground(0, 0, 0); // color black
+	ofBackground(0, 0, 0);
 	
 	// camera settings
 	fov = 10.0; // in degrees (0, 180)
 	
 	// object to rasterize
-	// "teapot.obj"
-	// "teapot_with_normals.obj"
-	// "KAUST_Beacon.obj"
 	object = new Mesh("teapot.obj");
 	
 	// light settings
@@ -22,14 +20,15 @@ void ofApp::setup(){
 	
 	// ---------------------------------------------------------
 	
+	// get camera distance
 	float fov_rad = ofDegToRad(fov);
 	float distance = object->radius / sin(fov_rad/2.0f);
+	ofLogNotice("Camera") << "Distance from object: " << distance;
 	
-	// camera position with distance so we can see the full object
-	Vec3 cam_position(0.0f, 0.0f, distance);
-	cam = Camera(fov, cam_position);
+	// create camera with fov and distance
+	cam = Camera(fov, distance);
 	
-	// far plane calculation
+	// far plane update on current object mesh
 	cam.farPlane = distance + (object->radius * 1.5f);
 	
 	// initialize buffers
@@ -43,13 +42,13 @@ void ofApp::update(){
 	// calculate aspect ratio of screen
 	float aspect = (float)ofGetWidth() / (float)ofGetHeight();
 	
-	// update camera matrices if there was a change in window or fov
+	// update camera matrices
 	cam.updateViewMatrix();
 	cam.updateProjectionMatrix(aspect);
 	cam.updateViewportMatrix(ofGetWidth(), ofGetHeight());
 	
 	if(object != nullptr){
-		// Check if we are in effects mode AND wavy is active
+		// transform object to screen so its visible, object can have wavy effect
 		bool isWavy = (render_state == EFFECTS and effect_mode);
 		object->transformToScreen(cam, ofGetElapsedTimef(), isWavy);
 	}
@@ -61,6 +60,7 @@ void ofApp::draw(){
 	// clean buffers
 	colorBuffer.getPixels().setColor(ofColor(0));
 	normalBuffer.getPixels().setColor(ofColor(0));
+	
 	// initialize z-Buffer in the far plane (1.0 represents far plane)
 	std::fill(zBuffer.begin(), zBuffer.end(), 1.0);
 		
@@ -93,8 +93,13 @@ void ofApp::draw(){
 			break;
 		case EFFECTS:
 			info = "Mode: ";
-			info += (!effect_mode) ? "Wireframe" : "Wavy";
-			info += "\nBuffer: None";
+			if(!effect_mode){
+				info += "Wireframe";
+			} else {
+				info += "Wavy / ";
+				info += (!lightning_mode) ? "Gouraud illumination" : "Phong illumination";
+			}
+			info += (!effect_mode) ? "\nBuffer: None" : "\nBuffer: Color";
 			break;
 		case NORMAL:
 			info = "Mode: None\nBuffer: Normal";

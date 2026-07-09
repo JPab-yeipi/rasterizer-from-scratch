@@ -13,35 +13,28 @@ public:
 	float nearPlane, farPlane;
 	
 	Vec3 eye;
-	Vec3 target; // center of the object of interest
-	Vec3 up;
+	Vec3 target = Vec3(0, 0, 0);
+	Vec3 up = Vec3(0, 1, 0);
 	
 	// Transformations
-	Mat4 viewMatrix; // transform world to camera space
-	Mat4 projectionMatrix; // apply perspective and frustum
-	Mat4 viewportMatrix; // scale to pixels in screen
+	Mat4 viewMatrix; 		// transform world to camera space
+	Mat4 projectionMatrix; 	// apply perspective and frustum
+	Mat4 viewportMatrix; 	// transform to pixels in screen
 	
 	// empty constructor:
 	Camera(){}
 	
-	// independent constructor for multiple objects in scene
-	Camera(float cam_fov, Vec3 pos): fov(cam_fov){
-		eye = pos;
-		target = Vec3(0, 0, 0);
-		up = Vec3(0, 1, 0);
+	// constructor with parameters
+	Camera(float cam_fov, float obj_distance): fov(cam_fov), distance(obj_distance){
+		eye = Vec3(0.0f, 0.0f, distance);
 		
-		// distance between camera and center
-		distance = vec3_subtraction(eye, target).magnitude();
-		
-		nearPlane = 0.1f;
-		farPlane = distance * 10.0f; // secure far plane
-		
+		nearPlane = 0.1f; 				// 0.1 starting at eye position
+		farPlane = distance * 3.0f; 	// secure far plane until update
 	}
 	
 	void updateViewMatrix();
 	void updateProjectionMatrix(float aspect);
 	void updateViewportMatrix(float width, float height);
-	
 };
 
 #endif // !CAMERA_H
