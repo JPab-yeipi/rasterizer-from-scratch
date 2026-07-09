@@ -37,6 +37,7 @@ public:
 	ofImage colorBuffer;
 	ofImage normalBuffer; // RGB represents XYZ of the normal
 	std::vector<double> zBuffer; // depth buffer
+	ofImage rainbowBuffer; // rainbow mode buffer
 	
 	Vec3 light_position;
 	
@@ -47,4 +48,5 @@ public:
 
 	bool lightning_mode = false; // Gouraud or Phong illumination
 	bool effect_mode = false;	 // wavy or wireframe
+	bool rainbow_mode = false;	 // rainbow buffer
 };

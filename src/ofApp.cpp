@@ -35,6 +35,7 @@ void ofApp::setup(){
 	colorBuffer.allocate(ofGetWidth(), ofGetHeight(), OF_IMAGE_COLOR);
 	zBuffer.resize(ofGetWidth() * ofGetHeight());
 	normalBuffer.allocate(ofGetWidth(), ofGetHeight(), OF_IMAGE_COLOR);
+	rainbowBuffer.allocate(ofGetWidth(), ofGetHeight(), OF_IMAGE_COLOR);
 }
 
 //--------------------------------------------------------------
@@ -60,24 +61,30 @@ void ofApp::draw(){
 	// clean buffers
 	colorBuffer.getPixels().setColor(ofColor(0));
 	normalBuffer.getPixels().setColor(ofColor(0));
+	rainbowBuffer.getPixels().setColor(ofColor(0));
 	
 	// initialize z-Buffer in the far plane (1.0 represents far plane)
 	std::fill(zBuffer.begin(), zBuffer.end(), 1.0);
 		
 	// if theres an object, rasterize it
 	if (object != nullptr) {
-		object->rasterize(colorBuffer, zBuffer, normalBuffer, light_position,
+		object->rasterize(colorBuffer, zBuffer, normalBuffer, rainbowBuffer, light_position,
 						  lightning_mode, render_state == EFFECTS, effect_mode);
 	}
 	
 	colorBuffer.update();
 	normalBuffer.update();
+	rainbowBuffer.update();
 	
 	// alternate between buffers
-	if (render_state != NORMAL){
-		colorBuffer.draw(0, 0);
-	} else {
+	bool showRainbow = rainbow_mode and (render_state == COLOR or (render_state == EFFECTS and effect_mode));
+
+	if (render_state == NORMAL){
 		normalBuffer.draw(0, 0);
+	} else if (showRainbow){
+		rainbowBuffer.draw(0, 0);
+	} else {
+		colorBuffer.draw(0, 0);
 	}
 	
 	// show current mode:
@@ -89,7 +96,7 @@ void ofApp::draw(){
 		case COLOR:
 			info = "Mode: ";
 			info += (!lightning_mode) ? "Gouraud illumination" : "Phong illumination";
-			info += "\nBuffer: Color";
+			info += rainbow_mode ? "\nBuffer: Rainbow" : "\nBuffer: Color";
 			break;
 		case EFFECTS:
 			info = "Mode: ";
@@ -99,7 +106,11 @@ void ofApp::draw(){
 				info += "Wavy / ";
 				info += (!lightning_mode) ? "Gouraud illumination" : "Phong illumination";
 			}
-			info += (!effect_mode) ? "\nBuffer: None" : "\nBuffer: Color";
+			if(!effect_mode){
+				info += "\nBuffer: None";
+			} else {
+				info += rainbow_mode ? "\nBuffer: Rainbow" : "\nBuffer: Color";
+			}
 			break;
 		case NORMAL:
 			info = "Mode: None\nBuffer: Normal";
@@ -142,6 +153,10 @@ void ofApp::keyPressed(int key){
 		} else {
 			render_state = NORMAL;
 		}
+	}
+	
+	if (key == '4'){
+		rainbow_mode = !rainbow_mode;
 	}
 }
 

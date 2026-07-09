@@ -34,6 +34,9 @@ public:
 	std::vector<Vec3> screen_vertices; 		// vertices in x and y for screen representation
 	std::vector<Vec3> transformed_normals;  // for ilumination
 	
+	// rainbow mode
+	std::vector<ofColor> rainbowColors;
+	
 	Mat4 modelMatrix;
 	Vec3 start_vec;
 	Vec3 current_vec;
@@ -47,6 +50,7 @@ public:
 		}
 		ofLogNotice("Mesh") << "Obj file uploaded to scene: " << path;
 		computeNormals();
+		computeRainbowColors();
 	}
 	
 	void transformToScreen(const Camera& act_cam, float time = 0.0f, bool isWavy = false);
@@ -60,12 +64,14 @@ public:
 	void drawZline(ofPixels& pixels, std::vector<double>& z_buffer, int width, Vec3 p0, Vec3 p1);
 	
 	// rasterization
-	void rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& normal_buffer,
+	void rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& normal_buffer, ofImage& rainbow_buffer,
 				   Vec3 light_pos, bool l_mode, bool effects, bool e_mode);
 	
 private:
 	bool load_OBJ();
 	void computeNormals();
+	
+	void computeRainbowColors();
 	
 	inline double lineFunction(double x, double y, const Vec3& pi, const Vec3& pj) {
 		// divides 2d plane in 2 parts, if == 0 -> we are over the line, otherwhise, we are inside or outside the triangle

@@ -129,6 +129,17 @@ void Mesh::computeNormals(){
 	ofLogNotice("Mesh") << "Normals successfully calculated";
 }
 
+// auxiliar function to get rainbow colors
+void Mesh::computeRainbowColors(){
+	// Rainbow Mode
+	rainbowColors.resize(vertices.size());
+	
+	for (size_t i = 0; i < vertices.size(); ++i){
+		float t = (vertices[i].y - p_min.y) / (p_max.y - p_min.y);
+		rainbowColors[i] = ofColor::fromHsb(t * 255, 255, 255);
+	}
+}
+
 // iterate through each vertex and apply the camera transformation
 void Mesh::transformToScreen(const Camera& act_cam, float time, bool isWavy){
 	// We ensure that our vectors are empty
@@ -265,7 +276,7 @@ void Mesh::drawZline(ofPixels& pixels, std::vector<double>& z_buffer, int width,
 	}
 }
 
-void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& normal_buffer,
+void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& normal_buffer, ofImage& rainbow_buffer,
 					 Vec3 light_pos, bool l_mode, bool effects, bool e_mode){
 	
 	int width = c_buffer.getWidth();
@@ -273,6 +284,7 @@ void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& 
 	
 	ofPixels& color_pixels = c_buffer.getPixels();
 	ofPixels& normal_pixels = normal_buffer.getPixels();
+	ofPixels& rainbow_pixels = rainbow_buffer.getPixels();
 	
 	if (effects and !e_mode){ // wireframe mode
 		for (const auto& face : faces) {
@@ -308,6 +320,11 @@ void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& 
 		Vec3 n0 = transformed_normals[face.v1];
 		Vec3 n1 = transformed_normals[face.v2];
 		Vec3 n2 = transformed_normals[face.v3];
+		
+		// rainbow colors
+		ofColor r0 = rainbowColors[face.v1];
+		ofColor r1 = rainbowColors[face.v2];
+		ofColor r2 = rainbowColors[face.v3];
 		
 		// calculate 2d bounding box of the current triangle
 		int x_min = std::max(0, (int)std::floor(std::min({v0.x, v1.x, v2.x})));
@@ -375,9 +392,12 @@ void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& 
 						
 						ofColor finalColor; // final pixel color including lightning
 						
+						double shade;
+						
 						if (!l_mode) { // Gouraud lightning
 							double r = alpha * c0.x + beta * c1.x + gamma * c2.x;
 							finalColor.set(r, r, r); // gray scale
+							shade = r / 255.0f;
 						}
 						else { // Phong lightning
 							Vec3 l = vec3_normal(light_pos); // Direction to the light
@@ -398,6 +418,7 @@ void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& 
 							// secure the color doesnt pass the limit of 255
 							double res = fmin(255.0, intensity * 255.0);
 							finalColor.set(res, res, res);
+							shade = res / 255.0f;
 						}
 						
 						// update color buffer
@@ -407,6 +428,13 @@ void Mesh::rasterize(ofImage& c_buffer, std::vector<double>& z_buffer, ofImage& 
 						normal_pixels.setColor(x, y, ofColor((n_frag.x * 0.5 + 0.5) * 255,
 															 (n_frag.y * 0.5 + 0.5) * 255,
 															 (n_frag.z * 0.5 + 0.5) * 255));
+						
+						// update rainbow buffer
+						ofColor rainbowColor;
+						rainbowColor.r = (alpha * r0.r + beta * r1.r + gamma * r2.r) * shade;
+						rainbowColor.g = (alpha * r0.g + beta * r1.g + gamma * r2.g) * shade;
+						rainbowColor.b = (alpha * r0.b + beta * r1.b + gamma * r2.b) * shade;
+						rainbow_pixels.setColor(x, y, rainbowColor);
 					}
 				}
 			}

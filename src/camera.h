@@ -26,7 +26,7 @@ public:
 	
 	// constructor with parameters
 	Camera(float cam_fov, float obj_distance): fov(cam_fov), distance(obj_distance){
-		eye = Vec3(0.0f, 0.0f, distance);
+		eye = Vec3(0.0f, 0.0f, distance * 0.9f);
 		
 		nearPlane = 0.1f; 				// 0.1 starting at eye position
 		farPlane = distance * 3.0f; 	// secure far plane until update
