@@ -66,10 +66,10 @@ You can also apply three different color buffers:
 
 - Switch between different color buffers and rendering modes:
 
-    - **'1'** → switch between the color buffer and effects mode.
-    - **'2'** → if you are using the color or rainbow buffer, this key switches between Gouraud and Phong illumination. If you are in effects mode, it switches between Wireframe and Wavy mode.
-    - **'3'** → switch to the normal buffer.
-    - **'4'** → activate the RAINBOW buffer.
+    - **'1'** → switch between the actual buffer (color or rainbow) and effects mode.
+    - **'2'** → switch between Gouraud and Phong illumination, or if you are in effects mode, it switches between Wireframe and Wavy mode.
+    - **'3'** → switch to the normal buffer (you cant apply any illumination or effect to this buffer).
+    - **'4'** → switch to RAINBOW buffer.
     - **Up / Down Arrow** → zoom in and out.
 
 ---
