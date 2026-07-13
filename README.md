@@ -4,6 +4,12 @@
     <img src="images/rasterizer_banner.png" alt="rasterizer README banner">
 </p>
 
+<br>
+
+![C++](https://img.shields.io/badge/C%2B%2B_17-2f74c5?style=for-the-badge&logo=c%2B%2B&logoColor=white)
+![openFrameworks](https://img.shields.io/badge/openFrameworks_0.12.1-1f9163?style=for-the-badge&logo=openframeworks&logoColor=white)
+![Renderer](https://img.shields.io/badge/Renderer_CPU-e66e33?style=for-the-badge)
+
 A simple rasterizer built from scratch using C++ and OpenFrameworks. This project loads .obj models and renders them entirely on the CPU, featuring different lighting models, color buffers, and rendering effects.
 
 </div>
@@ -15,16 +21,6 @@ A simple rasterizer built from scratch using C++ and OpenFrameworks. This projec
 > This project was developed as part of a university Computer Graphics assignment. The implementation follows the concepts presented in *Fundamentals of Computer Graphics* by Peter Shirley while being written from scratch in C++ using openFrameworks.
 
 ---
-
-<div align="center">
-
-<br>
-
-![C++](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=c%2B%2B&logoColor=white)
-![openFrameworks](https://img.shields.io/badge/openFrameworks-0.12.1-009B3A)
-![Renderer](https://img.shields.io/badge/Renderer-CPU-orange)
-
-</div>
 
 <p align="center">
     <img src="images/rasterizer.gif" alt="rasterizer in action">
