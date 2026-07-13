@@ -1,7 +1,7 @@
 <div align="center">
 
 <p align="center">
-    <img src="images/banner.png" width="900" alt="Final Render with perspective rays">
+    <img src="images/rasterizer_banner.png" alt="rasterizer README banner">
 </p>
 
 A simple rasterizer built from scratch using C++ and OpenFrameworks. This project loads .obj models and renders them entirely on the CPU, featuring different lighting models, color buffers, and rendering effects.
@@ -25,6 +25,10 @@ A simple rasterizer built from scratch using C++ and OpenFrameworks. This projec
 ![Renderer](https://img.shields.io/badge/Renderer-CPU-orange)
 
 </div>
+
+<p align="center">
+    <img src="images/rasterizer.gif" alt="rasterizer in action">
+</p>
 
 ---
 
