@@ -13,7 +13,7 @@ void ofApp::setup(){
 	fov = 10.0; // in degrees (0, 180)
 	
 	// object to rasterize
-	object = new Mesh("teapot.obj");
+	object = new Mesh("rook.obj");
 	
 	// light settings
 	light_position = Vec3(0, 10, 0);
